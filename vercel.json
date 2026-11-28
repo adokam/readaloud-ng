@@ -1,1 +1,0 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/speech.ts":{"maxDuration":30}}}
