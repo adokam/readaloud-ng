@@ -68,8 +68,27 @@ export interface LibraryEntry {
 
 export const SPEEDS = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0] as const;
 
-export const VOICE_NAME = "en-NG-AbeoNeural";
-export const VOICE_LABEL = "Nigerian English · Male (en-NG-AbeoNeural)";
+/** Kokoro ships American and British English voices only. am_michael is American English, male. */
+export const VOICE_NAME = "am_michael";
+export const VOICE_LABEL = "Male English voice · Kokoro (American English)";
 
-export const MAX_CHUNK_CHARS = 800;
+/**
+ * Chunks are kept short on purpose: on a phone without WebGPU the free
+ * voice model generates at roughly 1.5x real time, so a shorter section
+ * means a shorter wait before playback starts and a smaller audio file
+ * in memory. Always split on sentence boundaries (see textChunker).
+ */
+export const MAX_CHUNK_CHARS = 500;
 export const MAX_REQUEST_CHARS = 1000;
+
+/** Download / load state of the free Kokoro voice model. */
+export interface ModelProgress {
+  status: "idle" | "downloading" | "ready" | "error";
+  /** 0–1 while downloading, null while the total size is still unknown. */
+  percent: number | null;
+  loadedMB: number;
+  totalMB: number;
+  /** "webgpu" or "wasm" once the model is running, otherwise null. */
+  device: string | null;
+  message: string | null;
+}

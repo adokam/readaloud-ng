@@ -32,7 +32,7 @@ export default function Home({ loading, extractProgress, error, onFile, onClearE
       </div>
       <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">ReadAloud NG</h1>
       <p className="mt-1 text-center text-base text-slate-600">
-        Your books, read aloud in a Nigerian voice.
+        Your books, read aloud in a clear male voice.
       </p>
 
       <div className="mt-6 w-full">
@@ -54,7 +54,7 @@ export default function Home({ loading, extractProgress, error, onFile, onClearE
           </li>
           <li className="flex gap-2">
             <BookOpenText className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
-            <span>The book is read out in a natural Nigerian English male voice.</span>
+            <span>The book is read out in a clear male English voice, generated free on your device.</span>
           </li>
           <li className="flex gap-2">
             <Headphones className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
@@ -68,9 +68,10 @@ export default function Home({ loading, extractProgress, error, onFile, onClearE
       <p className="mt-6 flex items-start gap-2 text-center text-xs leading-relaxed text-slate-500">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
         <span>
-          Privacy: your PDF stays on your device and is never uploaded. Only the
-          text being read is sent to Microsoft Azure Speech so it can be turned
-          into audio. No account is needed.
+          Privacy: your PDF stays on your device and is never uploaded. The
+          voice is generated on your device with the free Kokoro model. The
+          model downloads once from Hugging Face (about 90 MB) and is then
+          saved on your device. No account, no key, no paid service.
         </span>
       </p>
     </div>

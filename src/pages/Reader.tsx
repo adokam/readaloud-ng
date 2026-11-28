@@ -7,7 +7,7 @@ import { useAudioQueue } from "../hooks/useAudioQueue";
 import { useReadingProgress } from "../hooks/useReadingProgress";
 import { formatFileSize } from "../services/pdfService";
 import { recordBookOpened } from "../services/storageService";
-import type { ExtractedBook } from "../types";
+import { VOICE_LABEL, type ExtractedBook } from "../types";
 
 interface Props {
   book: ExtractedBook;
@@ -160,7 +160,7 @@ export default function Reader({ book, resumeFrom, onClose, onRemove }: Props) {
           </p>
           <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">
             <BookOpen className="h-3.5 w-3.5" />
-            Nigerian English · Male voice
+            {VOICE_LABEL}
           </p>
         </div>
       </div>
@@ -183,6 +183,7 @@ export default function Reader({ book, resumeFrom, onClose, onRemove }: Props) {
           speed={audio.speed}
           canPrevious={audio.currentIndex > 0}
           canNext={audio.currentIndex < totalChunks - 1}
+          modelProgress={audio.modelProgress}
           onPlay={() => startPlayback(audio.currentIndex)}
           onPause={audio.pause}
           onResume={audio.resume}
@@ -205,8 +206,10 @@ export default function Reader({ book, resumeFrom, onClose, onRemove }: Props) {
       </div>
 
       <p className="mt-4 text-center text-xs leading-relaxed text-slate-500">
-        Text sent for audio is processed by Microsoft Azure Speech. Your PDF
-        itself never leaves this device.
+        Your book and your place in it stay on this device. The free voice
+        is generated on your device with Kokoro; the voice model downloads
+        once from Hugging Face (about 90 MB) and is then saved on your
+        device. No account, no key, no paid service.
       </p>
     </div>
   );

@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchSpeechAudio, SpeechError } from "../services/speechService";
-import type { TextChunk, PlaybackState } from "../types";
+import {
+  fetchSpeechAudio,
+  getModelProgress,
+  SpeechError,
+  subscribeModelProgress,
+} from "../services/speechService";
+import type { ModelProgress, TextChunk, PlaybackState } from "../types";
 
 export interface AudioQueueState {
   state: PlaybackState;
@@ -14,6 +19,8 @@ export interface AudioQueueState {
   /** Duration of the current chunk's audio, when known. */
   duration: number;
   speed: number;
+  /** Download / load state of the free voice model. */
+  modelProgress: ModelProgress;
 }
 
 /**
@@ -43,6 +50,7 @@ export function useAudioQueue(chunks: TextChunk[], onChunkChange?: (index: numbe
     currentTime: 0,
     duration: 0,
     speed: 1,
+    modelProgress: getModelProgress(),
   });
   const queueRef = useRef(queue);
   queueRef.current = queue;
@@ -242,6 +250,14 @@ export function useAudioQueue(chunks: TextChunk[], onChunkChange?: (index: numbe
     cacheRef.current.delete(index);
     void playIndex(index, queueRef.current.speed, queueRef.current.currentTime);
   }, [playIndex]);
+
+  // Mirror the voice-model download progress into the queue state so the
+  // player can show it while the first section is being prepared.
+  useEffect(() => {
+    return subscribeModelProgress((modelProgress) => {
+      setQueue((q) => ({ ...q, modelProgress }));
+    });
+  }, []);
 
   // Wire audio element events: auto-advance, time updates, end of book.
   useEffect(() => {

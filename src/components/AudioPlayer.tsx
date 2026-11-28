@@ -1,5 +1,5 @@
-import { Pause, Play, RotateCcw, RotateCw, SkipBack, SkipForward, Square, Loader2, RefreshCw } from "lucide-react";
-import type { PlaybackState } from "../types";
+import { Pause, Play, RotateCcw, RotateCw, SkipBack, SkipForward, Square, Loader2, RefreshCw, Download } from "lucide-react";
+import type { ModelProgress, PlaybackState } from "../types";
 import VoiceSettings from "./VoiceSettings";
 
 interface Props {
@@ -9,6 +9,7 @@ interface Props {
   speed: number;
   canPrevious: boolean;
   canNext: boolean;
+  modelProgress?: ModelProgress | null;
   onPlay: () => void;
   onPause: () => void;
   onResume: () => void;
@@ -21,12 +22,41 @@ interface Props {
 }
 
 export default function AudioPlayer(props: Props) {
-  const { state, generatingNext, error, speed } = props;
+  const { state, generatingNext, error, speed, modelProgress } = props;
   const isPlaying = state === "playing";
   const isLoading = state === "loading";
+  const isDownloadingModel =
+    !!modelProgress && modelProgress.status === "downloading";
+  const downloadPercent =
+    modelProgress?.percent !== null && modelProgress?.percent !== undefined
+      ? Math.round(modelProgress.percent * 100)
+      : null;
 
   return (
     <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+      {isDownloadingModel && (
+        <div className="mb-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3">
+          <p className="flex items-center gap-1.5 text-sm font-medium text-indigo-900">
+            <Download className="h-4 w-4" />
+            Downloading the free voice model…
+            {downloadPercent !== null ? ` ${downloadPercent}%` : ""}
+          </p>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-indigo-200">
+            <div
+              className="h-full rounded-full bg-indigo-600 transition-all"
+              style={{ width: `${downloadPercent ?? 5}%` }}
+            />
+          </div>
+          <p className="mt-1.5 text-xs text-indigo-700">
+            About 90 MB, once only, then saved on your device
+            {modelProgress.totalMB > 0
+              ? ` (${modelProgress.loadedMB} MB of ${modelProgress.totalMB} MB)`
+              : ""}
+            . Your place in the book is safe while this downloads.
+          </p>
+        </div>
+      )}
+
       {error && (
         <div className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
           <p>{error}</p>

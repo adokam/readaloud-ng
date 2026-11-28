@@ -10,7 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@huggingface/transformers": "^3.8.1",
     "idb-keyval": "^6.3.0",
+    "kokoro-js": "^1.2.1",
     "lucide-react": "^1.83.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",

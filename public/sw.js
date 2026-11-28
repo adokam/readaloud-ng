@@ -1,8 +1,11 @@
 /* ReadAloud NG service worker.
  * Caches the app shell only, so the app opens offline.
- * Audio blobs and /api/* requests are never cached. */
+ * Audio blobs are never cached. The Kokoro voice model files come from
+ * Hugging Face (cross-origin) and are cached by Transformers.js through
+ * the browser Cache API, not by this service worker: this worker only
+ * handles same-origin requests and never intercepts other origins. */
 
-const CACHE_NAME = "readaloud-ng-v1";
+const CACHE_NAME = "readaloud-ng-v2";
 const APP_SHELL = ["/", "/index.html", "/manifest.json"];
 
 self.addEventListener("install", (event) => {
@@ -30,11 +33,12 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
 
-  // Never cache API calls or audio.
-  if (url.pathname.startsWith("/api/")) return;
+  // Never touch requests to other origins (for example the Hugging Face
+  // model files) and never cache audio.
+  if (url.origin !== self.location.origin) return;
 
   // Cache-first for same-origin navigation and static assets.
-  if (event.request.method === "GET" && url.origin === self.location.origin) {
+  if (event.request.method === "GET") {
     event.respondWith(
       caches.match(event.request).then((cached) => {
         if (cached) return cached;
